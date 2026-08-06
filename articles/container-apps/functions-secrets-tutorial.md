@@ -21,7 +21,7 @@ This tutorial covers the three available secret store options for Functions Acce
 > [!NOTE]
 > This tutorial is scoped to **Functions Access Keys** (host, function, master, and system keys) that the Functions runtime uses for HTTP endpoint authorization. For app-level secrets your function code consumes at runtime (such as connection strings or API keys), see [Manage secrets in Azure Container Apps](manage-secrets.md).
 
-## Available secret store options
+## Choose a storage backend
 
 The following table summarizes the secret store options and their `AzureWebJobsSecretStorageType` configuration values:
 
@@ -87,7 +87,23 @@ The following table helps you choose the right secret store for your scenario:
 > [!TIP]
 > For most scenarios, the **Container Apps Secret Store** is the recommended option. For enhanced security, configure it with [Key Vault secret references](manage-secrets.md#reference-secret-from-key-vault) so that secret values are resolved from Azure Key Vault on demand.
 
-# [Container Apps Secret Store (Recommended)](#tab/container-apps-secret-store)
+## Secret name patterns
+
+# [Container Apps secret store](#tab/secret-name-patterns-container-apps)
+
+Container Apps secret names are mounted as dotted filenames under `/run/secrets/functions-keys`. For example, the master key uses `host.master`, and the default host function key uses `host.function.default`.
+
+# [Key Vault](#tab/secret-name-patterns-key-vault)
+
+Key Vault secret names use double hyphens in place of delimiters. For example, the master key uses `host--masterKey--master`, and the default host function key uses `host--functionKey--default`.
+
+# [Blob Storage](#tab/secret-name-patterns-blob)
+
+Blob Storage persists the Functions host secrets document in the storage account configured by `AzureWebJobsStorage`, unless `AzureWebJobsSecretStorageSas` specifies a separate account.
+
+---
+
+## Configure the Container Apps secret store
 
 The Container Apps secret store is the recommended option for managing Functions Access Keys. Secrets are stored in the container app's `configuration.secrets` array, encrypted at rest by the platform. You can store secret values directly or use [Key Vault secret references](manage-secrets.md#reference-secret-from-key-vault) to resolve values from Azure Key Vault on demand using managed identity.
 
@@ -216,7 +232,7 @@ az containerapp secret set \
 
 For more information on Key Vault references, see [Reference secret from Key Vault](manage-secrets.md#reference-secret-from-key-vault).
 
-# [Azure Key Vault](#tab/keyvault)
+## Configure Azure Key Vault
 
 Azure Key Vault provides centralized secret management with comprehensive audit logging and access control. With this option, the Functions runtime reads and writes keys directly to Key Vault using managed identity.
 
@@ -354,7 +370,7 @@ az keyvault secret list \
   --output table
 ```
 
-# [Azure Storage](#tab/storage)
+## Configure Blob Storage
 
 Azure Storage stores Functions Access Keys in Azure Blob Storage. This is the only secret store option where the Functions runtime can **auto-generate** host keys when they don't exist.
 
